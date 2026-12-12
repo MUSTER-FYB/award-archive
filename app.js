@@ -1,9 +1,17 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const number = n => n.toLocaleString('zh-CN');
-let library, activeGroup = '', activeChild = '', activeMechanism = '', featuredItem, focusBeforeModal;
+let library, activeGroup = '', activeChild = '', activeMechanism = '', activeAward = '', featuredItem, focusBeforeModal;
 let columnCount = getColumnCount();
 const displayAward = item => item.awardLabel || item.award;
+const awardOptions = [
+  { key: '', label: '全部' },
+  { key: 'iF Design Award', label: 'iF 奖' },
+  { key: 'iF 金奖', label: 'iF 金奖' },
+  { key: 'iF 学生奖', label: 'iF 学生奖' },
+  { key: 'Red Dot Best of the Best', label: '红点至尊' },
+  { key: '红点概念奖', label: '红点概念' }
+];
 const mechanismStandards = {
   '形态与空间重构': '通过折叠、伸缩、翻转、展开、收合等方式，改变产品形态、占用空间或使用状态。',
   '多功能集成': '将两种或多种可区分的用途整合到同一产品，通过共享结构、空间或部件形成联系。',
@@ -80,10 +88,11 @@ function categoryGroups() {
   })).filter(g => g.children.length);
 }
 function matchesMechanism(item) { return !activeMechanism || item.innovationMechanisms.includes(activeMechanism); }
+function matchesAward(item) { return !activeAward || displayAward(item) === activeAward; }
 function visibleGroups() {
   return categoryGroups().map(group => ({...group,
     children: group.children.map(child => {
-      const items = child.items.filter(matchesMechanism);
+      const items = child.items.filter(item => matchesMechanism(item) && matchesAward(item));
       return {...child, items, count:items.length};
     }).filter(child => child.count)
   })).filter(group => group.children.length);
@@ -97,24 +106,40 @@ function chip(label, count, active, callback) {
 function renderFilters() {
   hideMechanismHelp();
   const focusKey = document.activeElement?.dataset.filterKey;
+  const awardHost = $('awardFilters');
+  if (awardHost) {
+    const awardScope = allItems(categoryGroups()).filter(matchesMechanism);
+    awardHost.replaceChildren(...awardOptions.map(({ key, label }) => {
+      const count = key ? awardScope.filter(item => displayAward(item) === key).length : awardScope.length;
+      const btn = el('button', 'award-pill' + (activeAward === key ? ' active' : ''), label);
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(activeAward === key));
+      btn.dataset.filterKey = 'award-' + key;
+      btn.classList.toggle('zero-count', !count);
+      btn.append(el('small', '', number(count)));
+      btn.addEventListener('click', () => chooseAward(key));
+      return btn;
+    }));
+  }
+  const catFilter = item => matchesMechanism(item) && matchesAward(item);
   $('categoryReset').classList.toggle('active', !activeGroup);
   $('categoryReset').setAttribute('aria-pressed', String(!activeGroup));
-  $('categoryReset').querySelector('small').textContent = number(allItems().filter(matchesMechanism).length);
+  $('categoryReset').querySelector('small').textContent = number(allItems().filter(catFilter).length);
   $('filters').replaceChildren(...library.groups.map((group, index) => {
     const wrapper = el('div', 'category-branch');
     const selected = activeGroup === group.id;
-    const parent = chip(group.name, allItems([group]).filter(matchesMechanism).length, selected, () => choose(group.id, ''));
+    const parent = chip(group.name, allItems([group]).filter(catFilter).length, selected, () => choose(group.id, ''));
     parent.classList.add('parent-category'); parent.dataset.filterKey = group.id;
     parent.setAttribute('aria-expanded', String(selected)); parent.setAttribute('aria-controls', 'children-' + index);
     const children = el('div', 'child-categories'); children.id = 'children-' + index;
     children.hidden = !selected; children.setAttribute('role', 'group'); children.setAttribute('aria-label', group.name + '子类别');
     children.append(...group.children.map(child => {
-      const button = chip(child.name, child.items.filter(matchesMechanism).length, activeChild === child.id, () => choose(group.id, child.id));
+      const button = chip(child.name, child.items.filter(catFilter).length, activeChild === child.id, () => choose(group.id, child.id));
       button.dataset.filterKey = child.id; return button;
     }));
     wrapper.append(parent, children); return wrapper;
   }));
-  const scope = allItems(categoryGroups());
+  const scope = allItems(categoryGroups()).filter(matchesAward);
   $('mechanismFilters').replaceChildren(...[{name:'', label:'全部机制'}, ...library.mechanisms.map(m => ({name:m.name, label:m.name}))].map(({name, label}) => {
     const count = name ? scope.filter(item => item.innovationMechanisms.includes(name)).length : scope.length;
     const button = chip(label, count, activeMechanism === name, () => chooseMechanism(name));
@@ -122,13 +147,16 @@ function renderFilters() {
     attachMechanismHelp(button, name);
     button.classList.toggle('zero-count', !count); return button;
   }));
-  const group = library.groups.find(g => g.id === activeGroup);
-  const child = group?.children.find(c => c.id === activeChild);
-  const label = group ? group.name + ' / ' + (child?.name || '全部子类') : '全部分类';
-  $('resultLine').replaceChildren(el('span', 'result-path', label), el('span', 'filter-join', '∩'),
-    el('span', 'result-mechanism', activeMechanism || '全部机制'),
-    el('strong', '', number(allItems(visibleGroups()).length) + ' 条作品记录'));
-  $('resetFilters').disabled = !activeGroup && !activeMechanism;
+  const resultLine = $('resultLine');
+  if (resultLine) {
+    const group = library.groups.find(g => g.id === activeGroup);
+    const child = group?.children.find(c => c.id === activeChild);
+    const label = group ? group.name + ' / ' + (child?.name || '全部子类') : '全部分类';
+    resultLine.replaceChildren(el('span', 'result-path', label), el('span', 'filter-join', '∩'),
+      el('span', 'result-mechanism', activeMechanism || '全部机制'),
+      el('strong', '', number(allItems(visibleGroups()).length) + ' 条作品记录'));
+  }
+  if ($('resetFilters')) $('resetFilters').disabled = !activeGroup && !activeMechanism && !activeAward;
   if (focusKey) [...document.querySelectorAll('[data-filter-key]')].find(button => button.dataset.filterKey === focusKey)?.focus({preventScroll:true});
 }
 function choose(group, child) {
@@ -136,7 +164,8 @@ function choose(group, child) {
   refreshResults();
 }
 function chooseMechanism(name) { activeMechanism = name; refreshResults(); }
-function resetFilters() { activeGroup = ''; activeChild = ''; activeMechanism = ''; refreshResults(); }
+function chooseAward(key) { activeAward = key; refreshResults(); }
+function resetFilters() { activeGroup = ''; activeChild = ''; activeMechanism = ''; activeAward = ''; refreshResults(); }
 function refreshResults() {
   renderFilters(); renderCollection();
   setFeature(allItems(visibleGroups())[0]);
@@ -234,8 +263,8 @@ function renderCollection() {
   }
   if (!fragment.childElementCount) {
     const empty = el('div', 'empty-results');
-    const clear = el('button', 'chip', '清除机制筛选'); clear.type = 'button'; clear.addEventListener('click', () => chooseMechanism(''));
-    empty.append(el('h3', '', '当前组合暂无作品'), el('p', '', '试试其他创新机制，或清除机制筛选查看此分类。'), clear);
+    const clear = el('button', 'chip', '重置筛选条件'); clear.type = 'button'; clear.addEventListener('click', resetFilters);
+    empty.append(el('h3', '', '当前组合暂无作品'), el('p', '', '试试切换其他奖项、分类或创新机制，或一键重置筛选。'), clear);
     fragment.append(empty);
   }
   $('rails').replaceChildren(fragment);

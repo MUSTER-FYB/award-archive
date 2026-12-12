@@ -9,33 +9,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="./base.css?v=00546cade2aa">
-  <link rel="stylesheet" href="./archive.css?v=00546cade2aa">
-  <link rel="stylesheet" href="./mind-map.css?v=00546cade2aa">
-  <script src="./app.js?v=00546cade2aa" defer></script>
-  <script src="./mind-map-graph.js?v=00546cade2aa" defer></script>
-  <script src="./mind-map.js?v=00546cade2aa" defer></script>
+  <link rel="stylesheet" href="./base.css?v=3f0e3410f1ce">
+  <link rel="stylesheet" href="./archive.css?v=3f0e3410f1ce">
+  <link rel="stylesheet" href="./mind-map.css?v=3f0e3410f1ce">
+  <script src="./app.js?v=3f0e3410f1ce" defer></script>
+  <script src="./mind-map-graph.js?v=3f0e3410f1ce" defer></script>
+  <script src="./mind-map.js?v=3f0e3410f1ce" defer></script>
 </head>
 <body>
 <div class="shell">
   <header class="topbar">
     <div class="brand"><div class="brandmark">A/</div><span>AWARD ARCHIVE</span></div>
+    <div class="award-switcher" id="awardFilters" role="group" aria-label="按奖项筛选"></div>
     <nav class="nav"><a class="active" href="#explore">EXPLORE</a><a href="#stats">INSIGHTS</a><a href="#mind-map-scroll">ATLAS</a></nav>
   </header>
   <main>
     <div class="explorer-layout" id="explore">
       <aside class="category-nav" aria-label="纵向两级分类导航">
-        <div class="filter-label">设计领域 / CATEGORIES</div>
-        <p class="category-caption">从大类到具体产品</p>
         <button type="button" class="chip category-reset" id="categoryReset" data-filter-key="category-all">全部分类 <small></small></button>
         <div class="category-list" id="filters" role="group" aria-label="两级分类"></div>
       </aside>
       <div class="explorer-main">
         <section class="taxonomy" aria-label="创新机制筛选">
-          <div class="feature-nav-head"><div class="filter-label">创新机制 / MECHANISMS</div><button type="button" id="resetFilters" class="reset-filters">重置筛选 ↺</button></div>
-          <p class="feature-hint">在当前分类中，发现同一种创新方式。悬停标签查看分类标准。</p>
-          <div class="feature-filterbar" id="mechanismFilters" role="group" aria-label="创新机制"></div>
-          <p class="result-line" id="resultLine" aria-live="polite">正在读取作品分类…</p>
+          <div class="taxonomy-bar">
+            <div class="feature-filterbar" id="mechanismFilters" role="group" aria-label="创新机制"></div>
+            <button type="button" id="resetFilters" class="reset-filters">重置 ↺</button>
+          </div>
         </section>
         <div id="rails"><p class="loading">正在加载作品…</p></div>
       </div>

@@ -118,8 +118,9 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 18px;
+  padding-bottom: 16px;
 }
 
 .brand {
@@ -130,6 +131,79 @@ a {
   font-size: 13px;
   letter-spacing: 0.12em;
   color: var(--text);
+  flex-shrink: 0;
+}
+
+/* Topbar centered 5-tier award segmented switcher */
+.award-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px rgba(17, 18, 20, 0.055);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.award-switcher::-webkit-scrollbar {
+  display: none;
+}
+
+.award-switcher .award-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px 6px 13px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    opacity var(--t-fast) var(--ease-out);
+}
+
+.award-switcher .award-pill:hover {
+  color: var(--text);
+  background: rgba(17, 18, 20, 0.055);
+}
+
+.award-switcher .award-pill.active {
+  background: var(--ink);
+  color: var(--ink-contrast);
+  font-weight: 600;
+}
+
+.award-switcher .award-pill small {
+  font-size: 11px;
+  opacity: 0.56;
+  font-variant-numeric: tabular-nums;
+}
+
+.award-switcher .award-pill.active small {
+  opacity: 0.76;
+}
+
+.award-switcher .award-pill.zero-count:not(.active) {
+  opacity: 0.36;
+}
+
+.award-switcher .award-pill:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.award-switcher .award-pill:active {
+  transform: scale(0.98);
 }
 
 .brandmark {
@@ -790,6 +864,18 @@ a {
 
 .hidden {
   display: none !important;
+}
+
+@media (max-width: 1140px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  .award-switcher {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 
 @media (max-width: 900px) {

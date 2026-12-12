@@ -20,7 +20,7 @@
   top: 22px;
   max-height: calc(100vh - 44px);
   overflow-y: auto;
-  padding: 20px 12px 18px;
+  padding: 12px;
   background: var(--surface);
   border: 0;
   box-shadow: inset 0 0 0 1px rgba(17, 18, 20, 0.045);
@@ -153,31 +153,26 @@
 
 /* Mechanism taxonomy bar */
 .taxonomy {
-  margin: 0 0 26px;
-  padding: 20px 0 0;
-  border-top: 1px solid var(--line);
+  margin: 0 0 22px;
+  padding: 0 0 18px;
   border-bottom: 1px solid var(--line);
 }
 
-.feature-nav-head {
+.taxonomy-bar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-}
-
-.feature-nav-head .filter-label {
-  margin: 0;
+  gap: 12px;
 }
 
 .reset-filters {
+  flex-shrink: 0;
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
-  padding: 6px 10px;
-  margin-right: -10px;
+  padding: 7px 11px;
   border-radius: 999px;
-  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+  transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out);
 }
 
 .reset-filters:hover:not(:disabled) {
@@ -186,8 +181,8 @@
 }
 
 .reset-filters:disabled {
-  opacity: 0.35;
-  cursor: default;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .feature-hint {
@@ -368,7 +363,12 @@
 }
 
 .main-category:first-child {
-  margin-top: 28px;
+  margin-top: 0;
+}
+
+.main-category:first-child .group-head {
+  border-top: 0;
+  padding-top: 4px;
 }
 
 .group-head {
